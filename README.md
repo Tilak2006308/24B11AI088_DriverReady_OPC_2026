@@ -8,7 +8,10 @@ This repository collects the day-wise AI workshop work and the Inventory Managem
 |---|---|
 | [Day-01](Day-01/README.md) | LLM fundamentals and the first Groq API exercise, with the accompanying notebook. |
 | [Day-02](Day-02/README.md) | InventoryMate AI learning prototype: inventory questions, low-stock and restock helpers, issue extraction, conversation memory, and a Colab chat widget. |
+| Day-03 to Day-12 | Suggested original continuation: [data model](Day-03/README.md), [safe stock operations](Day-04/README.md), [SQLite](Day-05/README.md), [intent routing](Day-06/README.md), [tools](Day-07/README.md), [issue validation](Day-08/README.md), [memory](Day-09/README.md), [Flask API](Day-10/README.md), [Telegram access](Day-11/README.md), and [capstone](Day-12/README.md). |
 | [StockMind-AI](StockMind-AI/README.md) | Full local Flask inventory application with product management, stock transactions, forecasts, reports, chatbot, and optional Telegram bot. |
+
+Day-03 to Day-12 are newly authored practice labs based on the inventory project, not claimed as official workshop materials.
 
 ## Run the full inventory application
 
