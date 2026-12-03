@@ -155,6 +155,7 @@ README_AI_Inventory_Management_Assistant_Day2.md
 - **Project Name:** AI Inventory Management Assistant
 - **Implementation:** Day 2 Agentic AI learning prototype
 - **Roll Number:** 24B11AI088
+- **Name:** DHULI TILAK
 
 ---
 
