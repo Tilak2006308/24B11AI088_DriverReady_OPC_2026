@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockMind AI - Inventory Management Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='7') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="app-page">
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar" aria-label="Main menu" aria-hidden="true">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M24 4 42 14v20L24 44 6 34V14z" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/><path d="M6 14l18 10 18-10M24 24v20" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h1>StockMind <span>AI</span></h1>
+      <p>AI Inventory Management Assistant</p>
+    </div>
+    <nav>
+      <a href="#" class="nav-link active" data-page="dashboard">🏠 Dashboard</a>
+      <a href="#" class="nav-link" data-page="products">📦 Products</a>
+      <a href="#" class="nav-link" data-page="stock">🔄 Stock Management</a>
+      <a href="#" class="nav-link" data-page="prediction">📈 Demand Prediction</a>
+      <a href="#" class="nav-link" data-page="reports">📊 Reports &amp; Analytics</a>
+    </nav>
+    <div class="sidebar-foot">Smarter Inventory.<br><span>A</span> Smarter Business.</div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="main">
+    <!-- ========== TOP BAR ========== -->
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <input type="search" id="globalSearch" placeholder="Search products..." aria-label="Search products">
+      <button class="icon-btn bell" id="bell" aria-label="Low-stock notifications" title="Low-stock notifications">🔔<span class="badge" id="bellBadge" hidden>0</span></button>
+      <div class="user"><span class="avatar">{{ admin_username[:1]|upper }}</span><span class="uname">{{ admin_username }}</span></div>
+      <form method="post" action="{{ url_for('logout') }}"><button class="btn ghost logout-btn" type="submit">Sign out</button></form>
+    </header>
+
+    <main class="content">
+      <!-- ========== DASHBOARD ========== -->
+      <section class="page active" id="page-dashboard">
+        <section class="dashboard-hero" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <span class="hero-eyebrow"><i></i> YOUR INVENTORY, IN FOCUS</span>
+            <h2 id="heroTitle">Manage inventory<br>with <span class="hero-morph-wrap"><span class="sr-only">clarity</span><span class="hero-morph" id="heroMorph" aria-hidden="true">clarity</span></span>.</h2>
+            <p>Welcome back, {{ admin_username }}. See what needs attention and make your next move with confidence</p>
+            <div class="hero-actions">
+              <button class="hero-primary" id="heroAddProduct" type="button"><span>Add a product</span><b aria-hidden="true">+</b></button>
+              <button class="hero-secondary" id="heroAskAI" type="button"><span class="hero-spark" aria-hidden="true">✦</span> Ask StockMind AI</button>
+            </div>
+            <div class="hero-meta"><span class="hero-meta-dot"></span> Demand signals and stock levels, together in one clear view</div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-halo hero-halo-a"></div><div class="hero-halo hero-halo-b"></div>
+            <div class="hero-orbit hero-orbit-a"></div><div class="hero-orbit hero-orbit-b"></div>
+            <div class="hero-glass-card hero-glass-main">
+              <div class="hero-card-top"><span class="hero-card-icon">◈</span><span>Inventory pulse</span><i></i></div>
+              <div class="hero-bars"><b style="--h:35%"></b><b style="--h:46%"></b><b style="--h:40%"></b><b style="--h:60%"></b><b style="--h:55%"></b><b style="--h:72%"></b><b style="--h:67%"></b><b style="--h:85%"></b><b style="--h:77%"></b><b style="--h:96%"></b><b style="--h:87%"></b><b style="--h:100%"></b></div>
+              <div class="hero-card-bottom"><span>Steady movement</span><b><i></i> Live overview</b></div>
+            </div>
+            <div class="hero-glass-card hero-float-card"><span class="float-card-icon">↗</span><span><b>Demand insights</b><small>Patterns, made visible</small></span></div>
+            <span class="hero-orb hero-orb-one"></span><span class="hero-orb hero-orb-two"></span>
+          </div>
+        </section>
+        <div class="cards">
+          <div class="stat blue"><div class="stat-ico">📦</div><div><b id="cTotal">–</b><span>Total Products</span></div></div>
+          <div class="stat green"><div class="stat-ico">✅</div><div><b id="cStock">–</b><span>Available Stock</span></div></div>
+          <div class="stat orange"><div class="stat-ico">⚠️</div><div><b id="cLow">–</b><span>Low-Stock Items</span></div></div>
+          <div class="stat purple"><div class="stat-ico">🚫</div><div><b id="cOut">–</b><span>Out of Stock</span></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Stock Analytics</h3>
+              <div class="tabs" id="analyticsTabs">
+                <button class="active" data-tab="sales">Sales</button><button data-tab="stock">Stock</button><button data-tab="demand">Demand</button>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="analyticsChart"></canvas></div>
+          </div>
+          <div class="panel" id="lowPanel">
+            <div class="panel-head"><h3>⚠️ Low-Stock Alerts</h3><a href="#" class="link" data-goto="products" data-status="low_stock">View all</a></div>
+            <div id="lowList"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 second">
+          <div class="panel">
+            <div class="panel-head"><h3>Recent Transactions</h3><a href="#" class="link" data-goto="stock">View all</a></div>
+            <div class="table-wrap"><table><thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th><th>Note</th></tr></thead><tbody id="recentBody"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Inventory Summary</h3></div>
+            <div class="chart-box small"><canvas id="summaryChart"></canvas></div>
+            <div class="legend" id="summaryLegend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PRODUCTS ========== -->
+      <section class="page" id="page-products">
+        <div class="page-head"><div><h2>Products</h2><p class="sub">Add, edit, search and filter your products.</p></div>
+          <button class="btn primary" id="addProductBtn">+ Add Product</button></div>
+        <div class="panel">
+          <div class="toolbar">
+            <select id="filterCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+            <select id="filterStatus" aria-label="Filter by status">
+              <option value="">All statuses</option><option value="in_stock">In stock</option><option value="low_stock">Low stock</option><option value="out_of_stock">Out of stock</option>
+            </select>
+            <button class="btn ghost" id="clearFilters">Clear filters</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Product</th><th>Category</th><th>Supplier</th><th>Stock</th><th>Min</th><th>Price (₹)</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="productsBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ========== STOCK MANAGEMENT ========== -->
+      <section class="page" id="page-stock">
+        <div class="page-head"><div><h2>Stock Management</h2><p class="sub">Record stock-in (purchases) and stock-out (sales). Quantities update automatically.</p></div></div>
+        <div class="grid-2 stock-grid">
+          <div class="panel">
+            <div class="panel-head"><h3>New Transaction</h3></div>
+            <form id="txForm" class="form">
+              <label>Product<select id="txProduct" required></select></label>
+              <label>Type<select id="txType"><option value="IN">Stock In (add stock)</option><option value="OUT">Stock Out (sale)</option></select></label>
+              <label>Quantity<input type="number" id="txQty" min="1" step="1" required></label>
+              <label>Note (optional)<input type="text" id="txNote" maxlength="200" placeholder="e.g. Supplier delivery"></label>
+              <button class="btn primary" type="submit">Record transaction</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Transaction History</h3></div>
+            <div class="table-wrap tall"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Note</th></tr></thead><tbody id="txBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== DEMAND PREDICTION ========== -->
+      <section class="page" id="page-prediction">
+        <div class="page-head"><div><h2>Demand Prediction</h2><p class="sub">A Linear Regression model learns from 12 months of sales to forecast demand and suggest reorder quantities.</p></div></div>
+        <div class="panel"><div class="panel-head"><h3>Total demand: actual vs predicted</h3></div><div class="chart-box"><canvas id="predChart"></canvas></div></div>
+        <div class="panel gap">
+          <div class="panel-head"><h3>Reorder recommendations</h3><span class="muted" id="predMonth"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Min</th><th id="predHead">Predicted demand</th><th>Reorder qty</th><th>Recommendation</th></tr></thead><tbody id="predBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ========== REPORTS ========== -->
+      <section class="page" id="page-reports">
+        <div class="page-head"><div><h2>Reports &amp; Analytics</h2><p class="sub">Stock, sales and valuation reports.</p></div>
+          <a class="btn primary" href="/api/reports/stock.csv">⬇ Download stock report (CSV)</a></div>
+        <div class="cards two">
+          <div class="stat blue"><div class="stat-ico">💰</div><div><b id="rValue">–</b><span>Total Inventory Value</span></div></div>
+          <div class="stat green"><div class="stat-ico">📅</div><div><b id="rUnits">–</b><span>Units Sold (12 months)</span></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><h3>Monthly Sales Trend</h3></div><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><h3>Inventory Valuation by Category</h3></div><div class="chart-box"><canvas id="valueChart"></canvas></div></div>
+        </div>
+        <div class="grid-2 second">
+          <div class="panel"><div class="panel-head"><h3>Top-Selling Products</h3></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Units sold (12 mo)</th></tr></thead><tbody id="topBody"></tbody></table></div></div>
+          <div class="panel"><div class="panel-head"><h3>Slow-Moving Products</h3></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Sold (3 mo)</th><th>In stock</th></tr></thead><tbody id="slowBody"></tbody></table></div></div>
+        </div>
+        <div class="panel gap"><div class="panel-head"><h3>Stock Report</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Qty</th><th>Price (₹)</th><th>Value (₹)</th><th>Status</th></tr></thead><tbody id="stockReportBody"></tbody></table></div></div>
+      </section>
+
+    </main>
+  </div>
+
+  <section class="assistant-widget" id="assistantWidget" aria-label="AI assistant">
+    <div class="assistant-panel" id="assistantPanel" aria-hidden="true">
+      <div class="chat-head">
+        <span aria-hidden="true">🤖</span>
+        <div><b>StockMind AI</b><span>Your inventory helper</span></div>
+        <button class="assistant-close" id="assistantClose" type="button" aria-label="Close AI assistant">×</button>
+      </div>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="chips" id="chips">
+        <button>Which products are running low?</button><button>Show me top-selling products</button>
+        <button>Predict next month's demand</button><button>What should I reorder?</button>
+        <button>Which products are out of stock?</button>
+      </div>
+      <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask anything..." autocomplete="off" maxlength="300" aria-label="Ask the AI assistant"><button class="btn primary" type="submit">Send</button></form>
+    </div>
+    <button class="assistant-launcher" id="assistantLauncher" type="button" aria-label="Open AI assistant" aria-expanded="false" aria-controls="assistantPanel">🤖</button>
+  </section>
+
+  <!-- ========== PRODUCT DIALOG ========== -->
+  <dialog id="productDialog">
+    <form id="productForm" class="form">
+      <h3 id="dialogTitle">Add Product</h3>
+      <input type="hidden" id="pId">
+      <label>Product name<input id="pName" required maxlength="80"></label>
+      <label>Category<input id="pCategory" list="categoryList" required maxlength="40"><datalist id="categoryList"></datalist></label>
+      <div class="row">
+        <label>Quantity<input type="number" id="pQty" min="0" step="1" required></label>
+        <label>Minimum stock<input type="number" id="pMin" min="0" step="1" required></label>
+      </div>
+      <div class="row">
+        <label>Price (₹)<input type="number" id="pPrice" min="0" step="0.01" required></label>
+        <label>Supplier<input id="pSupplier" maxlength="60"></label>
+      </div>
+      <div class="form-error" id="formError" role="alert"></div>
+      <div class="dialog-actions"><button type="button" class="btn ghost" id="cancelDialog">Cancel</button><button type="submit" class="btn primary">Save product</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js', v='4') }}"></script>
+</body>
+</html>

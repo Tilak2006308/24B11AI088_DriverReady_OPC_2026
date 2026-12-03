@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#edf4ff">
+  <title>Admin sign in | StockMind AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+  <div class="login-orb login-orb-one" aria-hidden="true"></div>
+  <div class="login-orb login-orb-two" aria-hidden="true"></div>
+  <div class="login-orb login-orb-three" aria-hidden="true"></div>
+
+  <main class="login-shell">
+    <section class="login-showcase" aria-label="StockMind AI">
+      <a class="login-logo" href="{{ url_for('login') }}" aria-label="StockMind AI home">
+        <span class="login-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="30" height="30"><path d="M24 4 42 14v20L24 44 6 34V14z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="m6 14 18 10 18-10M24 24v20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </span>
+        <span>StockMind <b>AI</b></span>
+      </a>
+
+      <div class="showcase-copy">
+        <span class="showcase-kicker"><i></i> INVENTORY, IN FOCUS</span>
+        <h1>A clearer view<br>of what’s in stock.</h1>
+        <p>One calm, intelligent space to understand your inventory and make your next move with confidence.</p>
+      </div>
+
+      <div class="glass-preview" aria-hidden="true">
+        <div class="preview-top"><span>Inventory overview</span><span class="preview-live"><i></i> Live</span></div>
+        <div class="preview-value">2,480 <span>units</span></div>
+        <div class="preview-caption">Available across your products</div>
+        <div class="preview-chart"><span style="--bar:35%"></span><span style="--bar:49%"></span><span style="--bar:42%"></span><span style="--bar:66%"></span><span style="--bar:58%"></span><span style="--bar:78%"></span><span style="--bar:72%"></span><span style="--bar:94%"></span><span style="--bar:84%"></span><span style="--bar:100%"></span><span style="--bar:89%"></span><span style="--bar:100%"></span></div>
+        <div class="preview-footer"><span>Stock health</span><b><i></i> Looking good</b></div>
+      </div>
+
+      <p class="showcase-foot">Smarter inventory. A smarter business.</p>
+    </section>
+
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="login-panel-inner">
+        <div class="mobile-brand" aria-hidden="true">
+          <span class="login-logo-mark"><svg viewBox="0 0 48 48" width="27" height="27"><path d="M24 4 42 14v20L24 44 6 34V14z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="m6 14 18 10 18-10M24 24v20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+          <span>StockMind <b>AI</b></span>
+        </div>
+
+        <div class="login-heading">
+          <span class="login-eyebrow">ADMIN PORTAL</span>
+          <h2 id="login-title">Welcome back</h2>
+          <p>Sign in to continue to your inventory workspace.</p>
+        </div>
+
+        <form class="login-form" method="post" action="{{ url_for('login') }}">
+          {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+          {% if not configured %}<p class="login-error" role="status">Sign-in is not configured yet. Add ADMIN_USERNAME and ADMIN_PASSWORD to your local .env file.</p>{% endif %}
+
+          <label for="username">Username</label>
+          <div class="login-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.3-5.3 7.5-5.3s6.8 1.8 7.5 5.3"/></svg>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Your admin username" required autofocus>
+          </div>
+
+          <label for="password">Password</label>
+          <div class="login-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+
+          <button class="login-submit" type="submit"><span>Sign in securely</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+
+        <div class="login-security"><span class="security-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span>Your session is private to this browser.</span></div>
+        <p class="login-copyright">© StockMind AI <span>·</span> Inventory intelligence</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const passwordInput = document.getElementById('password');
+    const passwordToggle = document.querySelector('.password-toggle');
+    passwordToggle.addEventListener('click', () => {
+      const revealing = passwordInput.type === 'password';
+      passwordInput.type = revealing ? 'text' : 'password';
+      passwordToggle.textContent = revealing ? 'Hide' : 'Show';
+      passwordToggle.setAttribute('aria-label', revealing ? 'Hide password' : 'Show password');
+      passwordToggle.setAttribute('aria-pressed', String(revealing));
+    });
+  </script>
+</body>
+</html>
